@@ -9,7 +9,7 @@
         :root {
             --bg-sky-top: #E0F2FE;
             --bg-sky-bottom: #F0FDF4;
-            --panel-bg: rgba(255, 255, 255, 0.88);
+            --panel-bg: rgba(255, 255, 255, 0.92);
             --panel-border: rgba(14, 165, 233, 0.25);
             --primary: #0284C7;
             --primary-hover: #0369A1;
@@ -506,13 +506,13 @@
         .modal-content {
             background: white;
             width: 90%;
-            max-width: 650px;
+            max-width: 680px;
             border-radius: 24px;
             padding: 30px;
             box-shadow: 0 20px 40px rgba(0,0,0,0.2);
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
             max-height: 85vh;
             overflow-y: auto;
         }
@@ -561,10 +561,14 @@
             outline: none;
         }
 
+        .form-group input:focus {
+            border-color: var(--primary);
+        }
+
         .custom-list-container {
             border: 2px solid #E2E8F0;
             border-radius: 12px;
-            max-height: 200px;
+            max-height: 180px;
             overflow-y: auto;
             padding: 10px;
             display: flex;
@@ -577,33 +581,42 @@
             justify-content: space-between;
             align-items: center;
             background: #F8FAFC;
-            padding: 8px 12px;
+            padding: 10px 14px;
             border-radius: 8px;
             border: 1px solid #E2E8F0;
         }
 
         .custom-item-info {
             font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
         .custom-item-info b {
             color: var(--text-main);
+            font-size: 14px;
         }
 
         .custom-item-info small {
-            color: var(--text-sub);
-            margin-left: 8px;
+            color: var(--primary);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
         }
 
         .btn-delete-item {
             background: #FEE2E2;
             color: #DC2626;
             border: none;
-            padding: 4px 10px;
+            padding: 6px 12px;
             border-radius: 6px;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
             cursor: pointer;
+        }
+
+        .btn-delete-item:hover {
+            background: #FCA5A5;
         }
     </style>
 </head>
@@ -616,7 +629,7 @@
             <div class="logo-icon">⚡</div>
             <div class="logo-text">
                 <h1>SUNRISE TYPE</h1>
-                <span>OVERDRIVE TYPING v5.2</span>
+                <span>OVERDRIVE TYPING v6.0</span>
             </div>
         </div>
         <div class="header-controls">
@@ -754,7 +767,7 @@
         </div>
     </div>
 
-    <!-- 例文カスタム・モーダル -->
+    <!-- 例文カスタム・モーダル（表示と読みを完全に分離） -->
     <div id="customModal" class="modal-overlay">
         <div class="modal-content">
             <div class="modal-header">
@@ -763,8 +776,13 @@
             </div>
 
             <div class="form-group">
-                <label>よみがな（ひらがなで入力 ※例：めしがまずくなるだぁ）</label>
-                <input type="text" id="inputCustomYomi" placeholder="例：めしがまずくなるだぁ">
+                <label>① 表示テキスト（漢字・記号OK：例「飯がまずくなるだぁ！！！」）</label>
+                <input type="text" id="inputCustomText" placeholder="例：飯がまずくなるだぁ！！！">
+            </div>
+
+            <div class="form-group">
+                <label>② よみがなローマ字（入力するキー：例「meshi ga mazuku naru daaa」 ※ si, zi, zu も自由に指定可能）</label>
+                <input type="text" id="inputCustomRomaji" placeholder="例：meshi ga mazuku naru daaa">
             </div>
 
             <button class="btn-primary" style="padding: 12px; font-size: 15px;" onclick="addCustomSentence()">この例文を追加する ➕</button>
@@ -785,7 +803,7 @@
             { text: "リズムに乗って華麗にコンボを繋げ", romaji: "rizumu ni notte karei ni konbo o tsunage" }
         ];
 
-        let customSentences = JSON.parse(localStorage.getItem('sunrise_custom_sentences')) || [
+        let customSentences = JSON.parse(localStorage.getItem('sunrise_custom_sentences_v6')) || [
             { text: "飯がまずくなるだぁ！！！", romaji: "meshi ga mazuku naru daaa" },
             { text: "また寝落ちしてやがる草", romaji: "mata neochi shite yagaru kusa" }
         ];
@@ -820,77 +838,27 @@
             document.getElementById('customModal').classList.remove('open');
         }
 
-        // --- si, zi, zu, ti, tu 対応 パソコン式ローマ字変換エンジン ---
-        function hiraganaToRomaji(hira) {
-            let h = hira.toLowerCase()
-                .replace(/ぁ/g, 'a').replace(/ぃ/g, 'i').replace(/ぅ/g, 'u').replace(/ぇ/g, 'e').replace(/ぉ/g, 'o')
-                .replace(/ゃ/g, 'ya').replace(/ゅ/g, 'yu').replace(/ょ/g, 'yo')
-                .replace(/っ([かきくけこ])/g, 'kk$1').replace(/っ([さしすせそ])/g, 'ss$1')
-                .replace(/っ([たてと])/g, 'tt$1').replace(/っ([たちつてと])/g, 'tt$1')
-                .replace(/っ([ち])/g, 'cch$1').replace(/っ([つ])/g, 'ttsu$1')
-                .replace(/っ([なにぬねの])/g, 'nn$1').replace(/っ([はひふへほ])/g, 'hh$1')
-                .replace(/っ([まみむめも])/g, 'mm$1').replace(/っ([やゆよ])/g, 'yy$1')
-                .replace(/っ([らりるれろ])/g, 'rr$1').replace(/っ([わをん])/g, 'ww$1')
-                .replace(/っ([がぎぐげご])/g, 'gg$1').replace(/っ([ざじずぜぞ])/g, 'zz$1')
-                .replace(/っ([だぢづでど])/g, 'dd$1').replace(/っ([ばびぶべぼ])/g, 'bb$1')
-                .replace(/っ([ぱぴぷぺぽ])/g, 'pp$1').replace(/っ$/, 'xtu');
-
-            const map = {
-                'あ':'a','い':'i','う':'u','え':'e','お':'o',
-                'か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko',
-                'が':'ga','ぎ':'gi','ぐ':'gu','げ':'ge','ご':'go',
-                'さ':'sa','し':'si','す':'su','せ':'se','そ':'so',  /* し=si */
-                'ざ':'za','じ':'zi','ず':'zu','ぜ':'ze','ぞ':'zo',  /* じ=zi, ず=zu */
-                'た':'ta','ち':'ti','つ':'tu','て':'te','と':'to',  /* ち=ti, つ=tu */
-                'だ':'da','ぢ':'di','づ':'du','で':'de','ど':'do',
-                'な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no',
-                'は':'ha','ひ':'hi','ふ':'hu','へ':'he','ほ':'ho',  /* ふ=hu */
-                'ば':'ba','び':'bi','ぶ':'bu','べ':'be','ぼ':'bo',
-                'ぱ':'pa','ぴ':'pi','ぷ':'pu','ぺ':'pe','ぽ':'po',
-                'ま':'ma','み':'mi','む':'mu','め':'me','も':'mo',
-                'や':'ya','ゆ':'yu','よ':'yo',
-                'ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ろ',
-                'わ':'wa','を':'wo','ん':'nn','ー':'-'
-            };
-
-            let res = "";
-            let i = 0;
-            while(i < h.length) {
-                if(i < h.length - 1) {
-                    let two = h.substr(i, 2);
-                    if(map[two]) {
-                        res += map[two];
-                        i += 2;
-                        continue;
-                    }
-                }
-                let one = h[i];
-                res += map[one] || one;
-                i++;
-            }
-            return res.replace(/nn([^aeiouyzn])/g, 'n$1');
-        }
-
         function addCustomSentence() {
-            const yomi = document.getElementById('inputCustomYomi').value.trim();
-            if(!yomi) {
-                alert('よみがなを入力してください！');
+            const text = document.getElementById('inputCustomText').value.trim();
+            const romaji = document.getElementById('inputCustomRomaji').value.trim().toLowerCase();
+
+            if(!text || !romaji) {
+                alert('「表示テキスト」と「よみがなローマ字」の両方を入力してください！');
                 return;
             }
-            const text = yomi; 
-            const romaji = hiraganaToRomaji(yomi);
 
             customSentences.push({ text, romaji });
-            localStorage.setItem('sunrise_custom_sentences', JSON.stringify(customSentences));
+            localStorage.setItem('sunrise_custom_sentences_v6', JSON.stringify(customSentences));
             
-            document.getElementById('inputCustomYomi').value = '';
+            document.getElementById('inputCustomText').value = '';
+            document.getElementById('inputCustomRomaji').value = '';
             renderCustomList();
             alert('身内ネタ例文を追加しました！');
         }
 
         function deleteCustomSentence(index) {
             customSentences.splice(index, 1);
-            localStorage.setItem('sunrise_custom_sentences', JSON.stringify(customSentences));
+            localStorage.setItem('sunrise_custom_sentences_v6', JSON.stringify(customSentences));
             renderCustomList();
         }
 
@@ -904,7 +872,7 @@
                 <div class="custom-item-row">
                     <div class="custom-item-info">
                         <b>${item.text}</b>
-                        <small>(${item.romaji})</small>
+                        <small>入力: ${item.romaji}</small>
                     </div>
                     <button class="btn-delete-item" onclick="deleteCustomSentence(${idx})">削除</button>
                 </div>
@@ -982,7 +950,7 @@
             const key = e.key.toLowerCase();
             highlightVirtualKey(key);
 
-            if((key >= 'a' && key <= 'z') || key === ' ' || key === '-' || key === '/' || key === '!' || key === '?') {
+            if((key >= 'a' && key <= 'z') || key === ' ' || key === '-' || key === '/' || key === '!' || key === '?' || key === '.' || key === ',') {
                 totalKeyCount++;
                 checkTyping(key);
             }
