@@ -12,8 +12,8 @@ const initialSentences = [
   { text: "多読レッスンリテラ", romaji: "tadoku ressun ritera" }
 ];
 
-// LocalStorage からロードするか、初回は initialSentences を使う（全ての文章をユーザーが管理可能に）
-let sentencePool = JSON.parse(localStorage.getItem('sunrise_pool_v8')) || initialSentences;
+// LocalStorage からロードするか、初回は initialSentences を使う
+let sentencePool = JSON.parse(localStorage.getItem('sunrise_pool_v9')) || initialSentences;
 
 let selectedMode = 'time'; // 'time' or 'endless'
 let gameActive = false;
@@ -89,7 +89,7 @@ function saveCustomSentence() {
     sentencePool.push({ text, romaji });
   }
   
-  localStorage.setItem('sunrise_pool_v8', JSON.stringify(sentencePool));
+  localStorage.setItem('sunrise_pool_v9', JSON.stringify(sentencePool));
   cancelEdit();
   renderCustomList();
 }
@@ -97,7 +97,7 @@ function saveCustomSentence() {
 function deleteCustomSentence(index) {
   if (confirm("この例文を削除してもよろしいですか？")) {
     sentencePool.splice(index, 1);
-    localStorage.setItem('sunrise_pool_v8', JSON.stringify(sentencePool));
+    localStorage.setItem('sunrise_pool_v9', JSON.stringify(sentencePool));
     renderCustomList();
   }
 }
@@ -123,15 +123,10 @@ function renderCustomList() {
 }
 
 
-// --- 究極のバグ回避・UX向上ロジック ---
-// 入力してほしい「純粋なアルファベットと数字」だけを抽出し、
-// 全角英数字は半角に変換、スペースや記号は「打たなくていいように」すべて除去する
+// --- バグ回避・UX向上ロジック ---
 function normalizeTargetRomaji(str) {
-  // 1. 全角英数字・記号を半角に変換
   let s = str.replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
-  // 2. スペース、読点、ピリオド、感嘆符、疑問符、ハイフンなどの記号を完全に除去
-  // (タイピングゲームのターゲットとしては英数字のみを残すのが最もストレスフリー)
-  s = s.replace(/[^a-zA-Z0-9]/g, '');
+  s = s.replace(/[^a-zA-Z]/g, ''); // 3行キーボードに合わせて数字も除外（完全なアルファベットのみ）
   return s.toLowerCase();
 }
 
@@ -173,7 +168,6 @@ function startGame() {
       updateTimeAndWpm();
     }, 100);
   } else {
-    // Endless mode
     document.getElementById('ui-time').textContent = "∞";
     let elapsedSec = 0;
     timerInterval = setInterval(() => {
@@ -197,7 +191,6 @@ function updateTimeAndWpm() {
 function nextSentence() {
   const item = sentencePool[Math.floor(Math.random() * sentencePool.length)];
   currentSentence = item.text;
-  // ここで空白や記号を自動で除去した「打つべき文字」だけを抽出
   currentRomajiTarget = normalizeTargetRomaji(item.romaji);
   currentRomajiTyped = "";
   renderSentenceUI();
@@ -213,14 +206,13 @@ function renderSentenceUI() {
 // --- 入力ハンドリング ---
 window.addEventListener('keydown', (e) => {
   if (!gameActive) return;
-  // スペースキーで画面がスクロールするのを防ぐ
   if (e.key === " ") e.preventDefault(); 
   handleInput(e.key.toLowerCase());
 });
 
 document.querySelectorAll('.k-key').forEach(btn => {
   btn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
+    e.preventDefault(); // ダブルタップ拡大や長押し選択を防止
     if (!gameActive) return;
     const key = btn.getAttribute('data-key');
     handleInput(key);
@@ -238,8 +230,8 @@ function highlightVirtualKey(char) {
 }
 
 function handleInput(key) {
-  // 打つ対象は英数字のみなので、英数字以外の入力は無視する
-  const validPattern = /^[a-z0-9]$/;
+  // 3段キーボードに合わせてアルファベットのみ判定
+  const validPattern = /^[a-z]$/;
   if (validPattern.test(key) && key.length === 1) {
     highlightVirtualKey(key);
     totalKeyCount++;
@@ -270,7 +262,6 @@ function checkTyping(char) {
     combo = 0;
     updateStatsUI();
     
-    // エラー時の視覚的フィードバック（赤ハイライト）
     let remaining = currentRomajiTarget.slice(currentRomajiTyped.length);
     let rHtml = `<span class="typed-romaji">${currentRomajiTyped}</span><span class="error-romaji">${remaining[0]}</span>${remaining.slice(1)}`;
     document.getElementById('romajiDisplay').innerHTML = rHtml;
@@ -306,7 +297,7 @@ function endGame() {
   let accuracy = totalKeyCount > 0 ? Math.max(0, Math.round(((totalKeyCount - errorKeyCount) / totalKeyCount) * 100)) : 0;
   document.getElementById('resAccuracy').textContent = accuracy + '%';
   
-  let finalWpm = Math.round((totalKeyCount / 5) / (selectedMode === 'time' ? 1.0 : (totalKeyCount/5)/100 || 1.0)); // endlessの場合のWPM計算はアバウトなので表示のみ合わせる
+  let finalWpm = Math.round((totalKeyCount / 5) / (selectedMode === 'time' ? 1.0 : (totalKeyCount/5)/100 || 1.0));
   if (selectedMode === 'time') {
     document.getElementById('resWpm').textContent = finalWpm;
   } else {
