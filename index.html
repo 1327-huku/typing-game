@@ -69,7 +69,7 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
 .romaji-display span.error-romaji { color: #EF4444; text-decoration: underline; background: rgba(239,68,68,0.2); border-radius: 4px; }
 
 /* =========================================================
-   iOS Native Romaji QWERTY Keyboard (Zero Side Gaps, Exact Alignment)
+   iOS Native Romaji QWERTY Keyboard (Exact Height & Position)
    ========================================================= */
 .keyboard-container {
   display: none;
@@ -96,7 +96,7 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
   border: none;
   box-shadow: var(--key-shadow);
   border-radius: 5px;
-  height: 45px;
+  height: 43px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,20 +108,18 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
   touch-action: manipulation;
   transition: none;
   padding-bottom: 2px;
-  flex: 1; /* 1段目と2段目は10個すべてが完全均等幅 */
+  flex: 1;
 }
 
 .k-key.active, .k-key:active {
   background: #AEB3BC !important;
 }
 
-/* 3段目（z〜m）は1・2段目の1キー幅 calc((100% - 54px) / 10) と1pxの狂いもなく同幅 */
 .keyboard-row:nth-child(3) .k-key:not(.special) {
   flex: 0 0 calc((100% - 54px) / 10);
   width: calc((100% - 54px) / 10);
 }
 
-/* Shift と Backspace は左右の残り幅を均等に埋める */
 .k-key.special {
   background: var(--key-special-bg);
   color: #000000;
@@ -129,11 +127,11 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
 }
 
 .k-key.shift {
-  margin-right: 5px; /* iOS純正と同じくShiftとZの間の余白を少し広く */
+  margin-right: 5px;
 }
 
 .k-key.backspace {
-  margin-left: 5px; /* iOS純正と同じくMとBackspaceの間の余白を少し広く */
+  margin-left: 5px;
 }
 
 .k-key.special.active, .k-key.special:active {
@@ -191,7 +189,7 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
 .btn-delete-item:hover { background: #FCA5A5; }
 
 @media (max-width: 768px) {
-  .container { padding: 6px 10px 190px 10px; justify-content: flex-start; }
+  .container { padding: 6px 10px 295px 10px; justify-content: flex-start; }
   .mode-grid { grid-template-columns: 1fr; gap: 12px; }
   .screen { padding: 16px 12px; border-radius: 16px; }
   .title-banner h2 { font-size: 26px; }
@@ -202,7 +200,6 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
   .romaji-display { font-size: 15px; }
   .result-stats-grid { grid-template-columns: repeat(2, 1fr); }
   
-  /* スマホではbody直下のfixed配置で、画面の左端(0)から右端(0)まで1pxのズレもなく固定 */
   .keyboard-container {
     position: fixed;
     bottom: 0;
@@ -212,11 +209,11 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
     max-width: 100%;
     margin: 0;
     border-radius: 0;
-    padding: 7px 3px calc(10px + env(safe-area-inset-bottom)) 3px;
+    padding: 8px 3px calc(104px + env(safe-area-inset-bottom)) 3px;
     gap: 11px;
   }
   .k-key {
-    height: 44px;
+    height: 43px;
     font-size: 23px;
     border-radius: 5px;
   }
@@ -232,7 +229,7 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
     <div class="logo-icon">ST</div>
     <div class="logo-text">
       <h1>SUNRISE TYPE</h1>
-      <span>REFINED EDITION v15</span>
+      <span>REFINED EDITION v16</span>
     </div>
   </div>
   <button class="btn-custom-modal" onclick="openCustomModal()">⚙️ 例文編集</button>
@@ -312,7 +309,7 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
   </div>
 </div>
 
-<!-- iOS Replica Keyboard (Placed at root level so fixed positioning aligns 100% to viewport edges) -->
+<!-- iOS Replica Keyboard -->
 <div id="virtualKeyboard" class="keyboard-container">
   <div class="keyboard-row">
     <div class="k-key" data-key="q">q</div>
