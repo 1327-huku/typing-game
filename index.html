@@ -28,7 +28,8 @@
   --key-text: #000000;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-body { font-family: 'Outfit', 'M PLUS Rounded 1c', sans-serif; background: linear-gradient(135deg, var(--bg-sky-top) 0%, var(--bg-sky-bottom) 100%); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: manipulation; }
+html, body { width: 100%; overflow-x: hidden; }
+body { font-family: 'Outfit', 'M PLUS Rounded 1c', sans-serif; background: linear-gradient(135deg, var(--bg-sky-top) 0%, var(--bg-sky-bottom) 100%); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding-top: env(safe-area-inset-top); touch-action: manipulation; }
 .sun-ray { position: fixed; top: -150px; right: -150px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(255,184,0,0.15) 0%, rgba(255,255,255,0) 70%); border-radius: 50%; z-index: 0; pointer-events: none; }
 header { width: 100%; max-width: 1000px; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; z-index: 10; }
 .logo { display: flex; align-items: center; gap: 12px; }
@@ -37,7 +38,7 @@ header { width: 100%; max-width: 1000px; display: flex; justify-content: space-b
 .logo-text span { font-size: 11px; color: var(--primary); font-weight: 600; letter-spacing: 0.1em; }
 .btn-custom-modal { background: white; border: 2px solid var(--primary); color: var(--primary); padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 5px; touch-action: manipulation; }
 .btn-custom-modal:hover { background: var(--primary); color: white; transform: translateY(-2px); }
-.container { width: 100%; max-width: 1000px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 20px 30px; z-index: 10; }
+.container { width: 100%; max-width: 1000px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 20px 20px; z-index: 10; }
 .screen { width: 100%; background: var(--panel-bg); backdrop-filter: blur(16px); border: 2px solid var(--panel-border); border-radius: 24px; padding: 36px; box-shadow: var(--shadow); display: none; flex-direction: column; align-items: center; animation: fadeIn 0.3s ease-out forwards; }
 .screen.active { display: flex; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -59,7 +60,7 @@ header { width: 100%; max-width: 1000px; display: flex; justify-content: space-b
 .fever-badge { background: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%); color: white; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 900; display: none; animation: pulseFever 0.6s infinite alternate; }
 .fever-badge.active { display: block; }
 @keyframes pulseFever { to { transform: scale(1.05); box-shadow: 0 0 15px rgba(239,68,68,0.8); } }
-.game-arena { width: 100%; background: #0F172A; border-radius: 20px; height: 160px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 4px 12px rgba(0,0,0,0.4); margin-bottom: 15px; }
+.game-arena { width: 100%; background: #0F172A; border-radius: 20px; height: 160px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 4px 12px rgba(0,0,0,0.4); }
 canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
 .typing-content-box { position: relative; z-index: 2; text-align: center; padding: 0 15px; width: 100%; transition: transform 0.05s; }
 .sentence-display { font-size: 24px; font-weight: 900; color: white; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
@@ -68,27 +69,26 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
 .romaji-display span.error-romaji { color: #EF4444; text-decoration: underline; background: rgba(239,68,68,0.2); border-radius: 4px; }
 
 /* =========================================================
-   iOS Native Romaji QWERTY Keyboard (Full-Width, Zero Side Gaps)
+   iOS Native Romaji QWERTY Keyboard (Zero Side Gaps, Exact Alignment)
    ========================================================= */
 .keyboard-container {
+  display: none;
+  flex-direction: column;
   width: 100%;
   max-width: 600px;
   background: var(--kb-bg);
   border-radius: 10px;
-  padding: 8px 3px 10px 3px;
-  display: flex;
-  flex-direction: column;
+  padding: 8px 4px 10px 4px;
   gap: 11px;
-  margin: 0 auto;
+  margin: 0 auto 24px auto;
+  z-index: 50;
 }
 
 .keyboard-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   width: 100%;
-  gap: 1.4%;
-  padding: 0; /* 両端の隙間を完全にゼロに */
+  gap: 6px;
 }
 
 .k-key {
@@ -108,24 +108,32 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
   touch-action: manipulation;
   transition: none;
   padding-bottom: 2px;
-  flex: 1; /* 1段目と2段目は10個すべてが均等に最大幅になる */
+  flex: 1; /* 1段目と2段目は10個すべてが完全均等幅 */
 }
 
 .k-key.active, .k-key:active {
   background: #AEB3BC !important;
 }
 
-/* 3段目（Shift, z〜m, Backspace）の比率調整：文字キーは1・2段目と完全に同じ幅を維持 */
+/* 3段目（z〜m）は1・2段目の1キー幅 calc((100% - 54px) / 10) と1pxの狂いもなく同幅 */
 .keyboard-row:nth-child(3) .k-key:not(.special) {
-  flex: 0 0 8.74%;
-  max-width: 8.74%;
+  flex: 0 0 calc((100% - 54px) / 10);
+  width: calc((100% - 54px) / 10);
 }
 
+/* Shift と Backspace は左右の残り幅を均等に埋める */
 .k-key.special {
   background: var(--key-special-bg);
   color: #000000;
-  flex: 0 0 13.5%;
-  max-width: 13.5%;
+  flex: 1;
+}
+
+.k-key.shift {
+  margin-right: 5px; /* iOS純正と同じくShiftとZの間の余白を少し広く */
+}
+
+.k-key.backspace {
+  margin-left: 5px; /* iOS純正と同じくMとBackspaceの間の余白を少し広く */
 }
 
 .k-key.special.active, .k-key.special:active {
@@ -183,29 +191,29 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
 .btn-delete-item:hover { background: #FCA5A5; }
 
 @media (max-width: 768px) {
-  .container { padding: 6px 10px 20px; }
+  .container { padding: 6px 10px 190px 10px; justify-content: flex-start; }
   .mode-grid { grid-template-columns: 1fr; gap: 12px; }
   .screen { padding: 16px 12px; border-radius: 16px; }
-  #screen-game { padding-bottom: 185px; } /* 画面下部の固定キーボードと重ならないように余白確保 */
   .title-banner h2 { font-size: 26px; }
   .game-header { flex-direction: column; gap: 8px; align-items: flex-start; padding: 12px; }
   .stat-group { width: 100%; justify-content: space-between; }
-  .game-arena { height: 150px; margin-bottom: 0; }
+  .game-arena { height: 150px; }
   .sentence-display { font-size: 18px; }
   .romaji-display { font-size: 15px; }
   .result-stats-grid { grid-template-columns: repeat(2, 1fr); }
   
-  /* スマホではキーボードを画面の左右端いっぱい（100vw）＆最下部に固定して最大サイズにする */
+  /* スマホではbody直下のfixed配置で、画面の左端(0)から右端(0)まで1pxのズレもなく固定 */
   .keyboard-container {
     position: fixed;
     bottom: 0;
     left: 0;
-    width: 100vw;
-    max-width: 100vw;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
     border-radius: 0;
     padding: 7px 3px calc(10px + env(safe-area-inset-bottom)) 3px;
     gap: 11px;
-    z-index: 50;
   }
   .k-key {
     height: 44px;
@@ -224,7 +232,7 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
     <div class="logo-icon">ST</div>
     <div class="logo-text">
       <h1>SUNRISE TYPE</h1>
-      <span>REFINED EDITION v14</span>
+      <span>REFINED EDITION v15</span>
     </div>
   </div>
   <button class="btn-custom-modal" onclick="openCustomModal()">⚙️ 例文編集</button>
@@ -280,54 +288,6 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
         <div id="romajiDisplay" class="romaji-display"></div>
       </div>
     </div>
-
-    <!-- iOS Replica Keyboard (Full-Width, Zero Side Gaps) -->
-    <div id="virtualKeyboard" class="keyboard-container">
-      <div class="keyboard-row">
-        <div class="k-key" data-key="q">q</div>
-        <div class="k-key" data-key="w">w</div>
-        <div class="k-key" data-key="e">e</div>
-        <div class="k-key" data-key="r">r</div>
-        <div class="k-key" data-key="t">t</div>
-        <div class="k-key" data-key="y">y</div>
-        <div class="k-key" data-key="u">u</div>
-        <div class="k-key" data-key="i">i</div>
-        <div class="k-key" data-key="o">o</div>
-        <div class="k-key" data-key="p">p</div>
-      </div>
-      <div class="keyboard-row">
-        <div class="k-key" data-key="a">a</div>
-        <div class="k-key" data-key="s">s</div>
-        <div class="k-key" data-key="d">d</div>
-        <div class="k-key" data-key="f">f</div>
-        <div class="k-key" data-key="g">g</div>
-        <div class="k-key" data-key="h">h</div>
-        <div class="k-key" data-key="j">j</div>
-        <div class="k-key" data-key="k">k</div>
-        <div class="k-key" data-key="l">l</div>
-        <div class="k-key" data-key="-">-</div>
-      </div>
-      <div class="keyboard-row">
-        <div class="k-key special shift" data-key="shift">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 4L5 12h4v7h6v-7h4L12 4z"/>
-          </svg>
-        </div>
-        <div class="k-key" data-key="z">z</div>
-        <div class="k-key" data-key="x">x</div>
-        <div class="k-key" data-key="c">c</div>
-        <div class="k-key" data-key="v">v</div>
-        <div class="k-key" data-key="b">b</div>
-        <div class="k-key" data-key="n">n</div>
-        <div class="k-key" data-key="m">m</div>
-        <div class="k-key special backspace" data-key="backspace">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/>
-            <path d="M17 9.5l-5 5M12 9.5l5 5"/>
-          </svg>
-        </div>
-      </div>
-    </div>
   </div>
 
   <div id="screen-result" class="screen">
@@ -349,6 +309,54 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
     </div>
     
     <button class="btn-primary" onclick="returnToTitle()">タイトルへ戻る</button>
+  </div>
+</div>
+
+<!-- iOS Replica Keyboard (Placed at root level so fixed positioning aligns 100% to viewport edges) -->
+<div id="virtualKeyboard" class="keyboard-container">
+  <div class="keyboard-row">
+    <div class="k-key" data-key="q">q</div>
+    <div class="k-key" data-key="w">w</div>
+    <div class="k-key" data-key="e">e</div>
+    <div class="k-key" data-key="r">r</div>
+    <div class="k-key" data-key="t">t</div>
+    <div class="k-key" data-key="y">y</div>
+    <div class="k-key" data-key="u">u</div>
+    <div class="k-key" data-key="i">i</div>
+    <div class="k-key" data-key="o">o</div>
+    <div class="k-key" data-key="p">p</div>
+  </div>
+  <div class="keyboard-row">
+    <div class="k-key" data-key="a">a</div>
+    <div class="k-key" data-key="s">s</div>
+    <div class="k-key" data-key="d">d</div>
+    <div class="k-key" data-key="f">f</div>
+    <div class="k-key" data-key="g">g</div>
+    <div class="k-key" data-key="h">h</div>
+    <div class="k-key" data-key="j">j</div>
+    <div class="k-key" data-key="k">k</div>
+    <div class="k-key" data-key="l">l</div>
+    <div class="k-key" data-key="-">-</div>
+  </div>
+  <div class="keyboard-row">
+    <div class="k-key special shift" data-key="shift">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 4L5 12h4v7h6v-7h4L12 4z"/>
+      </svg>
+    </div>
+    <div class="k-key" data-key="z">z</div>
+    <div class="k-key" data-key="x">x</div>
+    <div class="k-key" data-key="c">c</div>
+    <div class="k-key" data-key="v">v</div>
+    <div class="k-key" data-key="b">b</div>
+    <div class="k-key" data-key="n">n</div>
+    <div class="k-key" data-key="m">m</div>
+    <div class="k-key special backspace" data-key="backspace">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/>
+        <path d="M17 9.5l-5 5M12 9.5l5 5"/>
+      </svg>
+    </div>
   </div>
 </div>
 

@@ -288,6 +288,7 @@ function updateStatsUI() {
 function endGame() {
   gameActive = false;
   clearInterval(timerInterval);
+  document.getElementById('virtualKeyboard').style.display = 'none';
   document.getElementById('screen-game').classList.remove('active');
   document.getElementById('screen-result').classList.add('active');
   
@@ -327,6 +328,7 @@ function renderWeakKeys() {
 }
 
 function returnToTitle() {
+  document.getElementById('virtualKeyboard').style.display = 'none';
   document.getElementById('screen-result').classList.remove('active');
   document.getElementById('screen-title').classList.add('active');
 }
