@@ -12,7 +12,7 @@ const initialSentences = [
   { text: "多読レッスンリテラ", romaji: "tadoku ressun ritera" }
 ];
 
-let sentencePool = JSON.parse(localStorage.getItem('sunrise_pool_v13')) || initialSentences;
+let sentencePool = JSON.parse(localStorage.getItem('sunrise_pool_v14')) || initialSentences;
 
 let selectedMode = 'time';
 let gameActive = false;
@@ -85,7 +85,7 @@ function saveCustomSentence() {
     sentencePool.push({ text, romaji });
   }
   
-  localStorage.setItem('sunrise_pool_v13', JSON.stringify(sentencePool));
+  localStorage.setItem('sunrise_pool_v14', JSON.stringify(sentencePool));
   cancelEdit();
   renderCustomList();
 }
@@ -93,7 +93,7 @@ function saveCustomSentence() {
 function deleteCustomSentence(index) {
   if (confirm("この例文を削除してもよろしいですか？")) {
     sentencePool.splice(index, 1);
-    localStorage.setItem('sunrise_pool_v13', JSON.stringify(sentencePool));
+    localStorage.setItem('sunrise_pool_v14', JSON.stringify(sentencePool));
     renderCustomList();
   }
 }
@@ -118,16 +118,17 @@ function renderCustomList() {
   `).join('');
 }
 
-// ハイフン（伸ばし棒）を許容するように変更
+// ハイフン・全角長音記号（ー）を半角ハイフン（-）に統一し、アルファベットとハイフン以外を除外
 function normalizeTargetRomaji(str) {
   let s = str.replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
-  s = s.replace(/[^a-zA-Z-]/g, ''); // アルファベットとハイフン以外を除外
+  s = s.replace(/[ー－—―]/g, '-');
+  s = s.replace(/[^a-zA-Z-]/g, '');
   return s.toLowerCase();
 }
 
 function startGame() {
   if (sentencePool.length === 0) {
-    alert("例文リストが空です。⚙️例文マネージャーから文章を追加してください！");
+    alert("例文リストが空です。⚙️例文編集から文章を追加してください！");
     return;
   }
 
@@ -223,7 +224,6 @@ function highlightVirtualKey(char) {
 }
 
 function handleInput(key) {
-  // Backspace key functionality
   if (key === 'backspace') {
     highlightVirtualKey('backspace');
     return;
@@ -233,7 +233,6 @@ function handleInput(key) {
     return;
   }
   
-  // アルファベットとハイフンを許容
   const validPattern = /^[a-z-]$/;
   if (validPattern.test(key) && key.length === 1) {
     highlightVirtualKey(key);
