@@ -1,21 +1,20 @@
 
-// ユーザーがリクエストしたデフォルトの身内ネタリスト
+// ユーザーがリクエストしたデフォルトの身内ネタリスト (訓令式)
 const initialSentences = [
   { text: "お前ら頭悪いなあ！！！", romaji: "omaera atamawarui naa!!!" },
-  { text: "飯がまずくなるだろ！！", romaji: "meshi ga mazukunarudaro!!" },
-  { text: "リテラのお友達", romaji: "ritera no otomodachi" },
-  { text: "それじゃあ授業はじめよぉう", romaji: "sorejaa jugyou hajimeyou" },
+  { text: "飯がまずくなるだろ！！", romaji: "mesi ga mazukunarudaro!!" },
+  { text: "リテラのお友達", romaji: "ritera no otomodati" },
+  { text: "それじゃあ授業はじめよぉう", romaji: "sorezyaa zyugyou hazimeyou" },
   { text: "ごめんトラブルバスター行ってた", romaji: "gomen toraburubasutaa itteta" },
   { text: "みんな今日のテスト、これ？これ？それとも、これ？え、まさかこれの人はいないよね？", romaji: "minna kyounotesuto, kore? kore? soretomo, kore? e, masaka korenohitohainaiyone?" },
-  { text: "はいじゃあ場合分けします", romaji: "hai jaa baaiwakeshimasu" },
-  { text: "これ割と間違えやすいので気をつけて", romaji: "kore warito machigaeyasuinode kiwotukete" },
+  { text: "はいじゃあ場合分けします", romaji: "hai zyaa baaiwakesimasu" },
+  { text: "これ割と間違えやすいので気をつけて", romaji: "kore warito matigaeyasuinode kiwotukete" },
   { text: "多読レッスンリテラ", romaji: "tadoku ressun ritera" }
 ];
 
-// LocalStorage からロードするか、初回は initialSentences を使う
-let sentencePool = JSON.parse(localStorage.getItem('sunrise_pool_v9')) || initialSentences;
+let sentencePool = JSON.parse(localStorage.getItem('sunrise_pool_v10')) || initialSentences;
 
-let selectedMode = 'time'; // 'time' or 'endless'
+let selectedMode = 'time';
 let gameActive = false;
 let score = 0;
 let combo = 0;
@@ -29,17 +28,14 @@ let currentSentence = null;
 let currentRomajiTarget = "";
 let currentRomajiTyped = "";
 
-// 編集機能のステート
 let editingIndex = -1;
 
-// --- モード選択 ---
 function selectMode(mode) {
   selectedMode = mode;
   document.querySelectorAll('.mode-card').forEach(card => card.classList.remove('selected'));
   document.getElementById(`card-${mode}`).classList.add('selected');
 }
 
-// --- モーダル・編集ロジック ---
 function openCustomModal() {
   renderCustomList();
   document.getElementById('customModal').classList.add('open');
@@ -89,7 +85,7 @@ function saveCustomSentence() {
     sentencePool.push({ text, romaji });
   }
   
-  localStorage.setItem('sunrise_pool_v9', JSON.stringify(sentencePool));
+  localStorage.setItem('sunrise_pool_v10', JSON.stringify(sentencePool));
   cancelEdit();
   renderCustomList();
 }
@@ -97,7 +93,7 @@ function saveCustomSentence() {
 function deleteCustomSentence(index) {
   if (confirm("この例文を削除してもよろしいですか？")) {
     sentencePool.splice(index, 1);
-    localStorage.setItem('sunrise_pool_v9', JSON.stringify(sentencePool));
+    localStorage.setItem('sunrise_pool_v10', JSON.stringify(sentencePool));
     renderCustomList();
   }
 }
@@ -122,15 +118,12 @@ function renderCustomList() {
   `).join('');
 }
 
-
-// --- バグ回避・UX向上ロジック ---
 function normalizeTargetRomaji(str) {
   let s = str.replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
-  s = s.replace(/[^a-zA-Z]/g, ''); // 3行キーボードに合わせて数字も除外（完全なアルファベットのみ）
+  s = s.replace(/[^a-zA-Z]/g, ''); 
   return s.toLowerCase();
 }
 
-// --- ゲームロジック ---
 function startGame() {
   if (sentencePool.length === 0) {
     alert("例文リストが空です。⚙️例文マネージャーから文章を追加してください！");
@@ -203,7 +196,6 @@ function renderSentenceUI() {
   document.getElementById('romajiDisplay').innerHTML = rHtml;
 }
 
-// --- 入力ハンドリング ---
 window.addEventListener('keydown', (e) => {
   if (!gameActive) return;
   if (e.key === " ") e.preventDefault(); 
@@ -212,7 +204,7 @@ window.addEventListener('keydown', (e) => {
 
 document.querySelectorAll('.k-key').forEach(btn => {
   btn.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); // ダブルタップ拡大や長押し選択を防止
+    e.preventDefault(); 
     if (!gameActive) return;
     const key = btn.getAttribute('data-key');
     handleInput(key);
@@ -230,7 +222,6 @@ function highlightVirtualKey(char) {
 }
 
 function handleInput(key) {
-  // 3段キーボードに合わせてアルファベットのみ判定
   const validPattern = /^[a-z]$/;
   if (validPattern.test(key) && key.length === 1) {
     highlightVirtualKey(key);
@@ -256,7 +247,6 @@ function checkTyping(char) {
       renderSentenceUI();
     }
   } else {
-    // ミスタイプ
     errorKeyCount++;
     keyStats[expected] = (keyStats[expected] || 0) + 1;
     combo = 0;
@@ -266,7 +256,6 @@ function checkTyping(char) {
     let rHtml = `<span class="typed-romaji">${currentRomajiTyped}</span><span class="error-romaji">${remaining[0]}</span>${remaining.slice(1)}`;
     document.getElementById('romajiDisplay').innerHTML = rHtml;
     
-    // 画面シェイク
     const box = document.getElementById('typingBox');
     box.style.transform = 'translateX(-12px)';
     setTimeout(() => box.style.transform = 'translateX(10px)', 40);
@@ -331,7 +320,6 @@ function returnToTitle() {
   document.getElementById('screen-title').classList.add('active');
 }
 
-// --- Background Canvas Animation ---
 function initCanvas() {
   const canvas = document.getElementById('bgCanvas');
   const ctx = canvas.getContext('2d');
