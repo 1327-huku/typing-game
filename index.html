@@ -19,6 +19,13 @@
   --text-main: #0F172A;
   --text-sub: #64748B;
   --shadow: 0 10px 25px 5px rgba(2, 132, 199, 0.12);
+  
+  /* Keyboard specific colors (iOS style) */
+  --kb-bg: #D1D5DB; /* Light grey keyboard background */
+  --key-bg: #FFFFFF;
+  --key-shadow: 0 1px 0px rgba(0,0,0,0.3);
+  --key-special-bg: #9CA3AF; /* Darker grey for shift/backspace */
+  --key-text: #000000;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
 body { font-family: 'Outfit', 'M PLUS Rounded 1c', sans-serif; background: linear-gradient(135deg, var(--bg-sky-top) 0%, var(--bg-sky-bottom) 100%); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: manipulation; }
@@ -45,24 +52,67 @@ header { width: 100%; max-width: 1000px; display: flex; justify-content: space-b
 .mode-card p { font-size: 12px; color: var(--text-sub); line-height: 1.4; }
 .btn-primary { background: linear-gradient(135deg, var(--accent) 0%, #FF8A00 100%); color: white; border: none; padding: 16px 50px; border-radius: 16px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 20px rgba(255,94,58,0.3); transition: all 0.2s; letter-spacing: 0.05em; touch-action: manipulation; }
 .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(255,94,58,0.4); }
-.game-header { width: 100%; display: flex; justify-content: space-between; align-items: center; background: white; padding: 16px 24px; border-radius: 16px; border: 2px solid #E2E8F0; margin-bottom: 20px; }
+.game-header { width: 100%; display: flex; justify-content: space-between; align-items: center; background: white; padding: 16px 24px; border-radius: 16px; border: 2px solid #E2E8F0; margin-bottom: 10px; }
 .stat-group { display: flex; gap: 24px; }
 .stat-box label { display: block; font-size: 11px; font-weight: 800; color: var(--text-sub); margin-bottom: 2px; }
 .stat-box value { font-size: 22px; font-weight: 900; font-family: 'Outfit', sans-serif; }
 .fever-badge { background: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%); color: white; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 900; display: none; animation: pulseFever 0.6s infinite alternate; }
 .fever-badge.active { display: block; }
 @keyframes pulseFever { to { transform: scale(1.05); box-shadow: 0 0 15px rgba(239,68,68,0.8); } }
-.game-arena { width: 100%; background: #0F172A; border-radius: 20px; height: 220px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 4px 12px rgba(0,0,0,0.4); margin-bottom: 20px; }
+.game-arena { width: 100%; background: #0F172A; border-radius: 20px; height: 160px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 4px 12px rgba(0,0,0,0.4); margin-bottom: 15px; }
 canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
 .typing-content-box { position: relative; z-index: 2; text-align: center; padding: 0 15px; width: 100%; transition: transform 0.05s; }
-.sentence-display { font-size: 26px; font-weight: 900; color: white; margin-bottom: 10px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+.sentence-display { font-size: 24px; font-weight: 900; color: white; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
 .romaji-display { font-size: 20px; font-weight: 700; color: #94A3B8; letter-spacing: 0.1em; font-family: 'Outfit', sans-serif; }
 .romaji-display span.typed-romaji { color: #108981; }
 .romaji-display span.error-romaji { color: #EF4444; text-decoration: underline; background: rgba(239,68,68,0.2); border-radius: 4px;}
-.keyboard-container { width: 100%; background: white; border: 2px solid #E2E8F0; border-radius: 16px; padding: 15px 10px; display: flex; flex-direction: column; gap: 8px; }
-.keyboard-row { display: flex; justify-content: center; gap: 6px; }
-.k-key { background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 10px; flex: 1; max-width: 55px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: var(--text-main); transition: all 0.1s; cursor: pointer; touch-action: manipulation; }
-.k-key.active, .k-key:active { background: var(--accent) !important; color: white !important; border-color: var(--accent) !important; transform: scale(0.92); }
+
+/* iOS Style Keyboard */
+.keyboard-container { width: 100%; max-width: 500px; background: var(--kb-bg); border-radius: 8px; padding: 8px 4px; display: flex; flex-direction: column; gap: 10px; margin: 0 auto;}
+.keyboard-row { display: flex; justify-content: center; gap: 6px; position: relative; }
+/* First row (q-p) */
+.keyboard-row:nth-child(1) { padding: 0 2px; gap: 5px; }
+/* Second row (a-ハイフン) */
+.keyboard-row:nth-child(2) { padding: 0 12px; gap: 5px; }
+/* Third row (shift-m-backspace) */
+.keyboard-row:nth-child(3) { padding: 0 2px; gap: 5px; }
+
+.k-key { 
+  background: var(--key-bg); 
+  border: none;
+  box-shadow: var(--key-shadow);
+  border-radius: 6px; 
+  flex: 1; 
+  height: 48px; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  font-size: 20px; 
+  font-weight: 400; 
+  color: var(--key-text); 
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  cursor: pointer; 
+  touch-action: manipulation; 
+  position: relative;
+}
+.k-key.active, .k-key:active { background: #E5E7EB !important; }
+
+/* Special keys */
+.k-key.special { background: var(--key-special-bg); color: #374151;}
+.k-key.special.active, .k-key.special:active { background: #D1D5DB !important; }
+
+/* The shift and backspace keys are slightly wider */
+.k-key.shift { flex: 1.2; max-width: none; font-size: 22px; }
+.k-key.backspace { flex: 1.2; max-width: none; font-size: 22px; }
+/* Regular letter keys max width */
+.k-key:not(.special) { max-width: 9%; }
+
+/* The hyphen key is on the second row */
+.k-key[data-key="-"] { }
+
+/* Remove transition to feel instantaneous like iOS */
+.k-key { transition: none; }
+
 .result-rank { font-size: 64px; font-weight: 900; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-gold) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; }
 .result-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; width: 100%; margin-bottom: 25px; }
 .result-card { background: white; border: 2px solid #E2E8F0; border-radius: 14px; padding: 18px; text-align: center; }
@@ -93,15 +143,16 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
 .btn-delete-item:hover { background: #FCA5A5; }
 @media (max-width: 768px) {
   .mode-grid { grid-template-columns: 1fr; gap: 12px; }
-  .screen { padding: 24px 16px; }
+  .screen { padding: 16px 10px; border-radius: 16px;}
   .title-banner h2 { font-size: 26px; }
-  .game-header { flex-direction: column; gap: 12px; align-items: flex-start; }
+  .game-header { flex-direction: column; gap: 8px; align-items: flex-start; padding: 12px; }
   .stat-group { width: 100%; justify-content: space-between; }
-  .game-arena { height: 180px; }
-  .sentence-display { font-size: 20px; }
-  .romaji-display { font-size: 16px; }
+  .game-arena { height: 140px; }
+  .sentence-display { font-size: 18px; }
+  .romaji-display { font-size: 15px; }
   .result-stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .k-key { height: 50px; font-size: 16px; } 
+  .k-key { height: 44px; font-size: 22px; border-radius: 5px; } 
+  .k-key.shift, .k-key.backspace { font-size: 20px; }
   .custom-item-row { flex-direction: column; align-items: flex-start; gap: 8px; }
   .item-actions { align-self: flex-end; }
 }
@@ -114,27 +165,27 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
     <div class="logo-icon">ST</div>
     <div class="logo-text">
       <h1>SUNRISE TYPE</h1>
-      <span>REFINED EDITION v10</span>
+      <span>REFINED EDITION v11</span>
     </div>
   </div>
-  <button class="btn-custom-modal" onclick="openCustomModal()">⚙️ 例文・身内ネタ編集</button>
+  <button class="btn-custom-modal" onclick="openCustomModal()">⚙️ 例文編集</button>
 </header>
 
 <div class="container">
   <div id="screen-title" class="screen active">
     <div class="title-banner">
       <h2>爽快タイピング体験</h2>
-      <p>3行のフルサイズキーボードで、もう誤タップはさせない。</p>
+      <p>純正風キーボードで、もう誤タップはさせない。</p>
     </div>
     
     <div class="mode-grid">
       <div class="mode-card selected" onclick="selectMode('time')" id="card-time">
         <h3>⏱️ TIME ATTACK</h3>
-        <p>60秒間でどれだけスコアを稼げるかに挑む、緊張感抜群のモード。</p>
+        <p>60秒間でどれだけスコアを稼げるかに挑む。</p>
       </div>
       <div class="mode-card" onclick="selectMode('endless')" id="card-endless">
         <h3>♾️ ENDLESS</h3>
-        <p>時間制限なし。自分のペースで限界までコンボを繋ぐ練習モード。</p>
+        <p>時間制限なし。限界までコンボを繋ぐ練習モード。</p>
       </div>
     </div>
 
@@ -171,15 +222,42 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
       </div>
     </div>
 
+    <!-- iOS Replica Keyboard -->
     <div id="virtualKeyboard" class="keyboard-container">
       <div class="keyboard-row">
-        <div class="k-key" data-key="q">Q</div><div class="k-key" data-key="w">W</div><div class="k-key" data-key="e">E</div><div class="k-key" data-key="r">R</div><div class="k-key" data-key="t">T</div><div class="k-key" data-key="y">Y</div><div class="k-key" data-key="u">U</div><div class="k-key" data-key="i">I</div><div class="k-key" data-key="o">O</div><div class="k-key" data-key="p">P</div>
+        <div class="k-key" data-key="q">q</div>
+        <div class="k-key" data-key="w">w</div>
+        <div class="k-key" data-key="e">e</div>
+        <div class="k-key" data-key="r">r</div>
+        <div class="k-key" data-key="t">t</div>
+        <div class="k-key" data-key="y">y</div>
+        <div class="k-key" data-key="u">u</div>
+        <div class="k-key" data-key="i">i</div>
+        <div class="k-key" data-key="o">o</div>
+        <div class="k-key" data-key="p">p</div>
       </div>
       <div class="keyboard-row">
-        <div class="k-key" data-key="a">A</div><div class="k-key" data-key="s">S</div><div class="k-key" data-key="d">D</div><div class="k-key" data-key="f">F</div><div class="k-key" data-key="g">G</div><div class="k-key" data-key="h">H</div><div class="k-key" data-key="j">J</div><div class="k-key" data-key="k">K</div><div class="k-key" data-key="l">L</div>
+        <div class="k-key" data-key="a">a</div>
+        <div class="k-key" data-key="s">s</div>
+        <div class="k-key" data-key="d">d</div>
+        <div class="k-key" data-key="f">f</div>
+        <div class="k-key" data-key="g">g</div>
+        <div class="k-key" data-key="h">h</div>
+        <div class="k-key" data-key="j">j</div>
+        <div class="k-key" data-key="k">k</div>
+        <div class="k-key" data-key="l">l</div>
+        <div class="k-key" data-key="-">-</div>
       </div>
       <div class="keyboard-row">
-        <div class="k-key" data-key="z">Z</div><div class="k-key" data-key="x">X</div><div class="k-key" data-key="c">C</div><div class="k-key" data-key="v">V</div><div class="k-key" data-key="b">B</div><div class="k-key" data-key="n">N</div><div class="k-key" data-key="m">M</div>
+        <div class="k-key special shift" data-key="shift">⇧</div>
+        <div class="k-key" data-key="z">z</div>
+        <div class="k-key" data-key="x">x</div>
+        <div class="k-key" data-key="c">c</div>
+        <div class="k-key" data-key="v">v</div>
+        <div class="k-key" data-key="b">b</div>
+        <div class="k-key" data-key="n">n</div>
+        <div class="k-key" data-key="m">m</div>
+        <div class="k-key special backspace" data-key="backspace">⌫</div>
       </div>
     </div>
   </div>
@@ -218,7 +296,7 @@ canvas#bgCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%
       <input type="text" id="inputCustomText" placeholder="例: 飯がまずくなるだろ！！">
     </div>
     <div class="form-group">
-      <label>② よみがなローマ字 (※スペースや記号は自動スキップ)</label>
+      <label>② よみがなローマ字 (スペースや記号は自動スキップ)</label>
       <input type="text" id="inputCustomRomaji" placeholder="例: mesi ga mazukunarudaro!!">
     </div>
     
