@@ -12,7 +12,7 @@ const initialSentences = [
   { text: "多読レッスンリテラ", romaji: "tadoku ressun ritera" }
 ];
 
-let sentencePool = JSON.parse(localStorage.getItem('sunrise_pool_v11')) || initialSentences;
+let sentencePool = JSON.parse(localStorage.getItem('sunrise_pool_v12')) || initialSentences;
 
 let selectedMode = 'time';
 let gameActive = false;
@@ -85,7 +85,7 @@ function saveCustomSentence() {
     sentencePool.push({ text, romaji });
   }
   
-  localStorage.setItem('sunrise_pool_v11', JSON.stringify(sentencePool));
+  localStorage.setItem('sunrise_pool_v12', JSON.stringify(sentencePool));
   cancelEdit();
   renderCustomList();
 }
@@ -93,7 +93,7 @@ function saveCustomSentence() {
 function deleteCustomSentence(index) {
   if (confirm("この例文を削除してもよろしいですか？")) {
     sentencePool.splice(index, 1);
-    localStorage.setItem('sunrise_pool_v11', JSON.stringify(sentencePool));
+    localStorage.setItem('sunrise_pool_v12', JSON.stringify(sentencePool));
     renderCustomList();
   }
 }
@@ -225,8 +225,6 @@ function highlightVirtualKey(char) {
 function handleInput(key) {
   // Backspace key functionality
   if (key === 'backspace') {
-    // Implement standard backspace if needed, though for standard typing games it's often ignored.
-    // We'll ignore it for strict typing practice, but highlight the key.
     highlightVirtualKey('backspace');
     return;
   }
