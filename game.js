@@ -12,7 +12,7 @@ const initialSentences = [
   { text: "多読レッスンリテラ", romaji: "tadoku ressun ritera" }
 ];
 
-let sentencePool = JSON.parse(localStorage.getItem('sunrise_pool_v12')) || initialSentences;
+let sentencePool = JSON.parse(localStorage.getItem('sunrise_pool_v13')) || initialSentences;
 
 let selectedMode = 'time';
 let gameActive = false;
@@ -85,7 +85,7 @@ function saveCustomSentence() {
     sentencePool.push({ text, romaji });
   }
   
-  localStorage.setItem('sunrise_pool_v12', JSON.stringify(sentencePool));
+  localStorage.setItem('sunrise_pool_v13', JSON.stringify(sentencePool));
   cancelEdit();
   renderCustomList();
 }
@@ -93,7 +93,7 @@ function saveCustomSentence() {
 function deleteCustomSentence(index) {
   if (confirm("この例文を削除してもよろしいですか？")) {
     sentencePool.splice(index, 1);
-    localStorage.setItem('sunrise_pool_v12', JSON.stringify(sentencePool));
+    localStorage.setItem('sunrise_pool_v13', JSON.stringify(sentencePool));
     renderCustomList();
   }
 }
